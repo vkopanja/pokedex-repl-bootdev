@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"fmt"
 	"log"
+	"math/rand/v2"
 	"os"
 	"strings"
 	"time"
@@ -19,6 +20,7 @@ type cliCommand struct {
 }
 
 func main() {
+	pokedex := make(map[string]pokeapi.PokemonResponse)
 	var commands map[string]cliCommand
 	var nextPage *string
 	var previousPage *string
@@ -87,6 +89,64 @@ func main() {
 					fmt.Printf("- %s\n", strings.ToLower(pokeByLocation.Pokemon.Name))
 				}
 
+				return nil
+			},
+		},
+		"catch": {
+			name:        "catch",
+			description: "Catch a Pokemon with a given name",
+			callback: func(param *string) error {
+				resp, err := pokeapi.FetchPokemonInfoByName(cache, *param)
+				if err != nil {
+					return err
+				}
+
+				fmt.Printf("Throwing a Pokeball at %s...\n", resp.Name)
+				chance := float64(rand.IntN(resp.BaseExperience)) * 1.5
+				if chance >= float64(resp.BaseExperience) {
+					pokedex[resp.Name] = *resp
+					fmt.Printf("%s was caught!\n", resp.Name)
+					fmt.Printf("You may now inspect it with the inspect command\n")
+				} else {
+					fmt.Printf("%s escaped!\n", resp.Name)
+				}
+				return nil
+			},
+		},
+		"inspect": {
+			name:        "inspect",
+			description: "Inspect a Pokemon from your pokedex",
+			callback: func(param *string) error {
+				if pokemon, ok := pokedex[*param]; !ok {
+					fmt.Printf("you have not caught that pokemon\n")
+				} else {
+					fmt.Printf("Name: %s\n", pokemon.Name)
+					fmt.Printf("Height: %d\n", pokemon.Height)
+					fmt.Printf("Weight: %d\n", pokemon.Weight)
+					fmt.Printf("Stats:\n")
+					for _, stat := range pokemon.Stats {
+						fmt.Printf("\t- %s: %d\n", stat.Stat.Name, stat.BaseStat)
+					}
+					fmt.Printf("Types:\n")
+					for _, type_ := range pokemon.Types {
+						fmt.Printf("\t- %s\n", type_.Type.Name)
+					}
+				}
+				return nil
+			},
+		},
+		"pokedex": {
+			name:        "pokedex",
+			description: "Displays your pokedex",
+			callback: func(param *string) error {
+				if len(pokedex) == 0 {
+					fmt.Println("Your Pokedex is empty")
+				} else {
+					fmt.Println("Your Pokedex:")
+					for k := range pokedex {
+						fmt.Printf("- %s\n", k)
+					}
+				}
 				return nil
 			},
 		},
