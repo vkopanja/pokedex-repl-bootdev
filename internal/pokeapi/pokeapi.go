@@ -1,3 +1,4 @@
+// Package pokeapi is used for communication with public PokeAPI service
 package pokeapi
 
 import (
@@ -10,13 +11,13 @@ import (
 )
 
 const (
-	baseUrl         = "https://pokeapi.co/api/v2"
-	baseLocationUrl = "https://pokeapi.co/api/v2/location-area"
+	baseURL         = "https://pokeapi.co/api/v2"
+	baseLocationURL = "https://pokeapi.co/api/v2/location-area"
 )
 
 func FetchLocations(c *pokecache.Cache, url *string) (*LocationResponse, error) {
 	if url == nil {
-		return fetchLocationData(c, baseLocationUrl)
+		return fetchLocationData(c, baseLocationURL)
 	} else {
 		return fetchLocationData(c, *url)
 	}
@@ -27,14 +28,14 @@ func FetchLocationByName(c *pokecache.Cache, name string) (*LocationByNameRespon
 	var body []byte
 
 	if !exists {
-		resp, err := http.Get(fmt.Sprintf("%s/%s", baseLocationUrl, name))
+		resp, err := http.Get(fmt.Sprintf("%s/%s", baseLocationURL, name))
 		if err != nil {
 			return nil, err
 		}
 		defer func(Body io.ReadCloser) {
 			err := Body.Close()
 			if err != nil {
-
+				fmt.Printf("failed closing response body: %s", err)
 			}
 		}(resp.Body)
 
@@ -69,7 +70,7 @@ func fetchLocationData(c *pokecache.Cache, url string) (*LocationResponse, error
 		defer func(Body io.ReadCloser) {
 			err := Body.Close()
 			if err != nil {
-
+				fmt.Printf("failed closing response body: %s", err)
 			}
 		}(resp.Body)
 
@@ -97,14 +98,14 @@ func FetchPokemonInfoByName(c *pokecache.Cache, name string) (*PokemonResponse, 
 	var body []byte
 
 	if !exists {
-		resp, err := http.Get(fmt.Sprintf("%s/pokemon/%s", baseUrl, name))
+		resp, err := http.Get(fmt.Sprintf("%s/pokemon/%s", baseURL, name))
 		if err != nil {
 			return nil, err
 		}
 		defer func(Body io.ReadCloser) {
 			err := Body.Close()
 			if err != nil {
-
+				fmt.Printf("failed closing response body: %s", err)
 			}
 		}(resp.Body)
 
